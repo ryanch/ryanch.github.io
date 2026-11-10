@@ -30,6 +30,20 @@
         "partitions": "/home/ryanch/Documents/git_repos/openprinttag_scanner/.pio/build/esp32dev/partitions.bin",
         "firmware": "/home/ryanch/Documents/git_repos/openprinttag_scanner/.pio/build/esp32dev/firmware.bin"
       }
+    },
+    {
+      "slug": "checkpoint-clock",
+      "name": "Checkpoint Clock",
+      "chipFamily": "ESP32-S3",
+      "manifestPath": "projects/checkpoint-clock/manifest.json",
+      "description": "Touchscreen flip clock, calendar and countdown timer for the WT32-SC01-PLUS.",
+      "dateAdded": "2026-11-09",
+      "lastUpdated": "2026-11-09",
+      "sourcePaths": {
+        "bootloader": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/bootloader.bin",
+        "partitions": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/partitions.bin",
+        "firmware": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/firmware.bin"
+      }
     }
   ]
 }
