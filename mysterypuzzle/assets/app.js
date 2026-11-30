@@ -8,7 +8,7 @@ app.puzzleMetaData = [
     {num:"5", title:"Clues", short:"Find the clues."},
     {num:"6", title:"Dead Drop", short:"Decode the intercepted microdots."},
     {num:"7", title:"Safe House", short:"Find where they went."},
-    {num:"8", title:"Puz8Name", short:"puzShort Text 8"}
+    {num:"8", title:"Dossier", short:"Review the case file."}
 ];
 
 
@@ -60,7 +60,7 @@ app.checkAnswer = function(answer, puzzleNumber) {
         "44ed56d714ba466126e66be9866a76b1-5": true,
         "5ed94224cbb3dbf88b33f0d18b05cc04-6": true,
         "c1a826062e148fc3ba49289b6c85e783-7": true,
-        "073e6c090297c0f474e7a31ff70c470f-8": true
+        "59f7824e5197b6ea37f54599d00a8372-8": true
     };
 
     return puzzleHashLookup[hash + "-" + puzzleNumber]===true;
