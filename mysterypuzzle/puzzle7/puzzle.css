@@ -1,0 +1,56 @@
+.sh-wrap { width: 100%; }
+.sh-story { margin-bottom: 1rem; }
+
+.sh-mapbox { background: #14181c; border-radius: .5rem; padding: .75rem; }
+#sh-map { width: 100%; height: auto; display: block; border-radius: .35rem; user-select: none; }
+
+/* map text */
+.sh-water { fill: #fff; font: 700 14px sans-serif; letter-spacing: .3em; text-anchor: middle; opacity: .85; }
+.sh-landmark { fill: #4d4a40; font: 700 11px sans-serif; text-anchor: middle; letter-spacing: .06em; }
+.sh-house-letter { fill: #1b1b1b; font: 700 15px "Courier New", monospace; stroke: #fff; stroke-width: 3px; paint-order: stroke; }
+.sh-start-label { fill: #fff; font: 700 12px sans-serif; text-anchor: middle; }
+.sh-compass { fill: #333; font: 700 10px sans-serif; text-anchor: middle; }
+.sh-tag { fill: #fff; font: 700 12px sans-serif; text-anchor: middle; }
+
+/* intersections */
+.sh-node circle { fill: #fff; stroke: #555; stroke-width: 2; }
+.sh-node circle.sh-on { fill: #ffd43b; stroke: #c25e00; stroke-width: 3; }
+.sh-node circle.sh-end { stroke: #e03131; stroke-width: 4; }
+.sh-node text { fill: #1b1b1b; font: 700 15px "Courier New", monospace; text-anchor: middle; }
+
+/* clickable streets */
+.sh-hit { stroke: transparent; stroke-width: 34; stroke-linecap: round; cursor: pointer; }
+.sh-hit:hover { stroke: rgba(240, 140, 0, .35); }
+
+.sh-pulse { animation: sh-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes sh-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .7; } }
+
+/* path readout + controls */
+.sh-controls { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; flex-wrap: wrap; }
+.sh-readout {
+  flex: 1; min-width: 12rem; min-height: 2.2rem; background: #0c0f12; color: #f8d77a;
+  font: 700 1.1rem "Courier New", monospace; letter-spacing: .15em; border-radius: .25rem;
+  padding: .35rem .6rem; word-break: break-all;
+}
+.sh-status { color: #adb5bd; font-size: .85rem; margin: .35rem 0 0; min-height: 1.2rem; }
+
+/* timeline */
+.sh-timeline { margin-top: 1rem; background: #1f2630; border-radius: .5rem; padding: 1rem 1.25rem; color: #e9ecef; }
+.sh-timeline input[type=range] { width: 100%; }
+.sh-ticks { display: flex; justify-content: space-between; margin-top: .25rem; }
+.sh-ticks span { flex: 1; text-align: center; font-size: .72rem; color: #9aa4b1; cursor: pointer; }
+.sh-ticks span.sh-on { color: #ffd43b; font-weight: 700; }
+
+.sh-clue { margin-top: .75rem; border-radius: .35rem; padding: .85rem 1rem; min-height: 6rem; border-left: 6px solid #4dabf7; background: #2b3441; }
+.sh-clue.sh-radio { border-left-color: #51cf66; background: #0e1a12; color: #8ff0a4; font-family: "Courier New", monospace; }
+.sh-clue.sh-report { border-left-color: #fab005; }
+.sh-clue-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .35rem; }
+.sh-time { font: 900 1.6rem "Playfair Display", serif; }
+.sh-kind { font-size: .72rem; letter-spacing: .15em; opacity: .8; }
+.sh-text { margin: 0; font-size: 1.02rem; }
+
+@media (max-width: 576px) {
+  .sh-ticks span.sh-odd { visibility: hidden; }
+  .sh-ticks span.sh-odd.sh-on { visibility: visible; }
+  .sh-timeline { padding: .75rem; }
+}

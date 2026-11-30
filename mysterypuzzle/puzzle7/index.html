@@ -23,6 +23,7 @@
     <!-- Custom styles for this template -->
     <link href="https://fonts.googleapis.com/css?family=Playfair+Display:700,900" rel="stylesheet">
     <link href="../assets/blog.css" rel="stylesheet">
+    <link href="puzzle.css" rel="stylesheet">
     
   </head>
 
@@ -63,7 +64,27 @@
 
 
             <!-- start story -->
-            TODO
+            <div class="sh-wrap">
+              <p class="sh-story">The criminal network is moving a key suspect to their safe house. We know they left the port at 8am, but we don't know where they went. We've pulled together all of the observations, reports and clues together for you to find where they went.</p>
+              <div class="sh-mapbox">
+                <svg id="sh-map" role="img" aria-label="City map"></svg>
+                <div class="sh-controls">
+                  <div id="sh-readout" class="sh-readout" aria-live="polite"></div>
+                  <button id="sh-reset" type="button" class="btn btn-outline-light btn-sm">Reset path</button>
+                </div>
+                <p id="sh-status" class="sh-status"></p>
+              </div>
+              <div class="sh-timeline">
+                <input id="sh-slider" type="range" min="0" max="15" step="1" value="0" aria-label="Time of day">
+                <div id="sh-ticks" class="sh-ticks"></div>
+                <div id="sh-clue" class="sh-clue">
+                  <div class="sh-clue-head"><span id="sh-time" class="sh-time"></span><span id="sh-kind" class="sh-kind"></span></div>
+                  <p id="sh-text" class="sh-text"></p>
+                </div>
+              </div>
+              <p class="text-muted small mt-2">Click streets to trace the route from the port. Drawing is only an aid and is not checked. Each house sits in the corner of a block, beside one intersection.</p>
+            </div>
+            <script src="puzzle.js"></script>
             <!-- end story -->
 
 
