@@ -58,7 +58,7 @@ app.checkAnswer = function(answer, puzzleNumber) {
         "a539f1ee8a87bf58acedbb3bc182f00f-4": true,
         "18de2e7aae836fa335f08761c482940a-5": true,
         "44ed56d714ba466126e66be9866a76b1-5": true,
-        "deafca35b068ab4cdd12f5a59652bc18-6": true,
+        "5ed94224cbb3dbf88b33f0d18b05cc04-6": true,
         "ec8c1b73dedc0e4caceddfffec40329d-7": true,
         "073e6c090297c0f474e7a31ff70c470f-8": true
     };
