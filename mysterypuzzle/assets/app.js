@@ -6,7 +6,7 @@ app.puzzleMetaData = [
     {num:"3", title:"The Twist", short:"Twist it up to crack this one."},
     {num:"4", title:"Foreshadow", short:"Complete the quest."},
     {num:"5", title:"Clues", short:"Find the clues."},
-    {num:"6", title:"Puz6Name", short:"puzShort Text 6"},
+    {num:"6", title:"Dead Drop", short:"Decode the intercepted microdots."},
     {num:"7", title:"Puz7Name", short:"puzShort Text 7"},
     {num:"8", title:"Puz8Name", short:"puzShort Text 8"}
 ];
