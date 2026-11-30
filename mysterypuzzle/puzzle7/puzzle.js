@@ -45,34 +45,31 @@
     [3,3,"STATION","station"]
   ];
 
-  // Timeline: one entry per hour, 8am .. 11pm.
-  // kind: "radio" (text only) or "sighting" (marker on the street between a and b,
-  // arrow shows the direction the vehicle was seen travelling).
+  // Timeline: 8:00 AM .. 10:00 AM.
+  // kind: "sighting" (a dot on the map at the street between the two nodes of dir;
+  // the direction of travel is only given in the text), or text-only "radio",
+  // "witness" and "report". Exactly 5 sightings have map markings.
   var CLUES = [
-    { kind: "report", text: "Surveillance log: suspect taken off the container ship and placed in a dark van at the port gate. The van leaves the dock at 8:00." },
-    { kind: "sighting", seg: [[0,4],[1,4]], dir: [[0,4],[1,4]],
-      text: "A dock worker watched the van pull away from the water, driving east along the waterfront road." },
-    { kind: "sighting", seg: [[1,4],[1,3]], dir: [[1,4],[1,3]],
+    { time: "8:00 AM", kind: "report", text: "Surveillance log: suspect taken off the container ship and placed in a dark van at the port gate. The van leaves the dock at 8:00." },
+    { time: "8:05 AM", kind: "witness", text: "A dock worker watched the van pull away from the water, driving east along the waterfront road." },
+    { time: "8:10 AM", kind: "sighting", seg: [[1,4],[1,3]], dir: [[1,4],[1,3]],
       text: "Traffic camera outside the fish market: the van turned away from the waterfront and drove north, fish market on its left." },
-    { kind: "radio", text: "\"Unit 4 to base. They went west at the junction. Repeat, west. Away from the market. Over.\"" },
-    { kind: "sighting", seg: [[0,3],[0,2]], dir: [[0,3],[0,2]],
-      text: "A baker unloading on the western edge of town saw the van go by, heading north." },
-    { kind: "radio", text: "\"They didn't turn. Still going north along the edge of town. Straight on. Over.\"" },
-    { kind: "sighting", seg: [[0,1],[1,1]], dir: [[0,1],[1,1]],
+    { time: "8:15 AM", kind: "radio", text: "\"Unit 4 to base. They went west at the junction. Repeat, west. Towards the market. Over.\"" },
+    { time: "8:20 AM", kind: "witness", text: "A baker unloading on the western edge of town saw the van go by, heading north." },
+    { time: "8:30 AM", kind: "radio", text: "\"They didn't turn. Still going north along the edge of town. Straight on. Over.\"" },
+    { time: "8:35 AM", kind: "sighting", seg: [[0,1],[1,1]], dir: [[0,1],[1,1]],
       text: "A paper boy at the top of the western road saw the van take a right and head east." },
-    { kind: "radio", text: "\"Van keeps rolling east. No turns. Traffic is light.\"" },
-    { kind: "sighting", seg: [[2,1],[3,1]], dir: [[2,1],[3,1]],
-      text: "Cathedral caretaker: a van drove past heading east. The cathedral was on its left." },
-    { kind: "sighting", seg: [[3,1],[4,1]], dir: [[3,1],[4,1]],
+    { time: "8:40 AM", kind: "radio", text: "\"Van keeps rolling east. No turns. Traffic is light.\"" },
+    { time: "8:50 AM", kind: "witness", text: "Cathedral caretaker: a van drove past heading east. The cathedral was on its left." },
+    { time: "8:55 AM", kind: "sighting", seg: [[3,1],[4,1]], dir: [[3,1],[4,1]],
       text: "Street vendor reports the same van going east again. No turn yet." },
-    { kind: "radio", text: "\"Van turned right. Heading for the station. I repeat, they are heading for the station.\"" },
-    { kind: "sighting", seg: [[4,2],[3,2]], dir: [[4,2],[3,2]],
+    { time: "9:05 AM", kind: "radio", text: "\"Van turned right. Heading for the station. I repeat, they are heading for the station.\"" },
+    { time: "9:15 AM", kind: "sighting", seg: [[4,2],[3,2]], dir: [[4,2],[3,2]],
       text: "A station guard saw the van pass by on the road above the station, driving west." },
-    { kind: "radio", text: "\"They're circling the block! They just crossed their own tracks, straight over the junction we passed earlier. Now northbound.\"" },
-    { kind: "sighting", seg: [[3,1],[3,0]], dir: [[3,1],[3,0]],
-      text: "The cathedral caretaker again: the van went north past the cathedral. Cathedral on their left this time." },
-    { kind: "radio", text: "\"Hard right at the top road. Eastbound. Hospital's coming up on the right.\"" },
-    { kind: "sighting", seg: [[4,0],[5,0]], dir: [[4,0],[5,0]],
+    { time: "9:25 AM", kind: "radio", text: "\"They're circling the block! They just crossed their own tracks, straight over the junction we passed earlier. Now northbound.\"" },
+    { time: "9:35 AM", kind: "witness", text: "The cathedral caretaker again: the van went north past the cathedral. Cathedral on their left this time." },
+    { time: "9:45 AM", kind: "radio", text: "\"Hard right at the top road. Eastbound. Hospital's coming up on the right.\"" },
+    { time: "10:00 AM", kind: "sighting", seg: [[4,0],[5,0]], dir: [[4,0],[5,0]],
       text: "A nurse on her break saw the van go east, hospital on its right, and stop at the last house on the road. Radio then went silent." }
   ];
 
@@ -194,12 +191,7 @@
   var textEl = document.getElementById("sh-text");
   var panel = document.getElementById("sh-clue");
 
-  function hourLabel(i) {
-    var h = 8 + i;
-    var suffix = h >= 12 ? "pm" : "am";
-    var h12 = h > 12 ? h - 12 : h;
-    return h12 + suffix;
-  }
+  function hourLabel(i) { return CLUES[i].time; }
   function arrowAt(parent, x, y, angle, fill, scale) {
     return el(parent, "polygon", {
       points: "-14,-9 6,-9 6,-16 20,0 6,16 6,9 -14,9",
@@ -213,7 +205,7 @@
 
   for (var i = 0; i < CLUES.length; i++) {
     var sp = document.createElement("span");
-    sp.textContent = hourLabel(i);
+    sp.textContent = hourLabel(i).replace(" AM", "");
     sp.setAttribute("data-i", i);
     sp.className = i % 2 ? "sh-odd" : "";
     sp.addEventListener("click", (function (n) { return function () { slider.value = n; showClue(n); }; })(i));
@@ -224,19 +216,19 @@
   function showClue(i) {
     var cl = CLUES[i];
     while (clueLayer.firstChild) clueLayer.removeChild(clueLayer.firstChild);
-    timeEl.textContent = hourLabel(i).replace("am", " AM").replace("pm", " PM");
+    timeEl.textContent = hourLabel(i);
     textEl.textContent = cl.text;
     panel.className = "sh-clue sh-" + cl.kind;
-    kindEl.textContent = cl.kind === "radio" ? "RADIO CHATTER" : cl.kind === "sighting" ? "SIGHTING" : "SURVEILLANCE LOG";
+    kindEl.textContent = cl.kind === "radio" ? "RADIO CHATTER" : cl.kind === "sighting" ? "SIGHTING" : cl.kind === "witness" ? "WITNESS" : "SURVEILLANCE LOG";
     Array.prototype.forEach.call(ticks.children, function (t, k) { t.className = (k % 2 ? "sh-odd" : "") + (k === i ? " sh-on" : ""); });
     if (cl.kind === "sighting") {
       var a = cl.dir[0], b = cl.dir[1];
       var mx = (px(a[0]) + px(b[0])) / 2, my = (py(a[1]) + py(b[1])) / 2;
-      el(clueLayer, "circle", { cx: mx, cy: my, r: 30, fill: "rgba(255,255,255,.75)", stroke: "#e03131", "stroke-width": 3, class: "sh-pulse" });
-      arrowAt(clueLayer, mx, my, angleOf(a, b), "#ffd43b", 1.1);
-      var tag = el(clueLayer, "g", { transform: "translate(" + mx + "," + (my - 42) + ")" });
-      el(tag, "rect", { x: -26, y: -12, width: 52, height: 20, rx: 4, fill: "#212529" });
-      el(tag, "text", { x: 0, y: 3, class: "sh-tag" }, hourLabel(i).replace("am", " AM").replace("pm", " PM"));
+      el(clueLayer, "circle", { cx: mx, cy: my, r: 22, fill: "rgba(255,255,255,.55)", stroke: "#e03131", "stroke-width": 2, class: "sh-pulse" });
+      el(clueLayer, "circle", { cx: mx, cy: my, r: 9, fill: "#e03131", stroke: "#fff", "stroke-width": 3 });
+      var tag = el(clueLayer, "g", { transform: "translate(" + mx + "," + (my - 36) + ")" });
+      el(tag, "rect", { x: -32, y: -12, width: 64, height: 20, rx: 4, fill: "#212529" });
+      el(tag, "text", { x: 0, y: 3, class: "sh-tag" }, hourLabel(i));
     }
   }
   slider.addEventListener("input", function () { showClue(parseInt(slider.value, 10)); });
