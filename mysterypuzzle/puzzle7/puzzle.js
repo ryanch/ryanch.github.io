@@ -2,11 +2,11 @@
   // ---------------------------------------------------------------- data
   // Intersection letters, row by row (6 columns x 5 rows).
   var LETTERS = [
-    "SNLSES",
-    "TBLUEJ",
-    "AEEOHM",
-    "KOWPER",
-    "LOCYVT"
+    "SELSES",
+    "TBLUES",
+    "AEEOHI",
+    "KOTPER",
+    "LOSERS"
   ];
   var COLS = 6, ROWS = 5;
   var X0 = 80, DX = 128, Y0 = 70, DY = 110;
