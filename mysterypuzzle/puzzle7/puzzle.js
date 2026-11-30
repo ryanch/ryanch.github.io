@@ -4,9 +4,9 @@
   var LETTERS = [
     "SNESES",
     "TBLUEJ",
-    "ALEOHQ",
+    "ALEOHM",
     "KOWPER",
-    "LOCYVX"
+    "LOCYVT"
   ];
   var COLS = 6, ROWS = 5;
   var X0 = 80, DX = 128, Y0 = 70, DY = 110;
