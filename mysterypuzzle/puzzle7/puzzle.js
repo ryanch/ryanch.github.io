@@ -2,9 +2,9 @@
   // ---------------------------------------------------------------- data
   // Intersection letters, row by row (6 columns x 5 rows).
   var LETTERS = [
-    "SNESES",
+    "SNLSES",
     "TBLUEJ",
-    "ALEOHM",
+    "AEEOHM",
     "KOWPER",
     "LOCYVT"
   ];
@@ -52,7 +52,7 @@
   // Directions are relative (left/right of the van). Clues about other vehicles are
   // red herrings.
   var CLUES = [
-    { time: "8:00 AM", kind: "report", text: "Surveillance log: the suspect is placed in a dark van at the port gate. Van departs 8:00. In this traffic it covers exactly one block every 8 minutes. It never stops, never turns back, and never drives the same stretch of street twice." },
+    { time: "8:00 AM", kind: "report", text: "Surveillance log: the suspect is placed in a dark van at the port gate. Van departs 8:00. In this traffic it covers exactly one block every 8 minutes." },
     { time: "8:12 AM", kind: "sighting", seg: [[1,4],[1,3]], dir: [[1,4],[1,3]],
       text: "Traffic camera: the dark van went past with the park on its right." },
     { time: "8:20 AM", kind: "radio", text: "\"Unit 4. They just turned left. The fish market's on their left now. Over.\"" },
@@ -277,6 +277,13 @@
     nodeEls[nodeKey(path[path.length - 1])].setAttribute("class", "sh-on sh-end");
     readout.textContent = path.map(letterAt).join(" ");
   }
+
+  // Hint: reveal the running letter readout for the drawn path.
+  var hintBtn = document.getElementById("sh-hint");
+  hintBtn.addEventListener("click", function () {
+    readout.hidden = false;
+    hintBtn.hidden = true;
+  });
 
   document.getElementById("sh-reset").addEventListener("click", function () {
     path = [START.slice()]; used = {}; status(""); save(); draw();

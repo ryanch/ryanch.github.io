@@ -27,6 +27,8 @@
 
 /* path readout + controls */
 .sh-controls { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; flex-wrap: wrap; }
+#sh-reset { margin-left: auto; }
+.sh-readout[hidden] { display: none; }
 .sh-readout {
   flex: 1; min-width: 12rem; min-height: 2.2rem; background: #0c0f12; color: #f8d77a;
   font: 700 1.1rem "Courier New", monospace; letter-spacing: .15em; border-radius: .25rem;
