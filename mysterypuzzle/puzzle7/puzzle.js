@@ -45,32 +45,26 @@
     [3,3,"STATION","station"]
   ];
 
-  // Timeline: 8:00 AM .. 10:00 AM.
-  // kind: "sighting" (a dot on the map at the street between the two nodes of dir;
-  // the direction of travel is only given in the text), or text-only "radio",
-  // "witness" and "report". Exactly 5 sightings have map markings.
+  // Timeline: 8:00 AM .. 10:00 AM. The van covers one block every 8 minutes, so it
+  // reaches the k-th intersection of the route at 8:00 + 8k (the safe house at 10:00).
+  // kind: "sighting" puts a dot on the street between the two nodes of dir (the
+  // direction is only in the text); "radio", "witness" and "report" are text only.
+  // Directions are relative (left/right of the van). Clues about other vehicles are
+  // red herrings.
   var CLUES = [
-    { time: "8:00 AM", kind: "report", text: "Surveillance log: suspect taken off the container ship and placed in a dark van at the port gate. The van leaves the dock at 8:00." },
-    { time: "8:05 AM", kind: "witness", text: "A dock worker watched the van pull away from the water, driving east along the waterfront road." },
-    { time: "8:10 AM", kind: "sighting", seg: [[1,4],[1,3]], dir: [[1,4],[1,3]],
-      text: "Traffic camera outside the fish market: the van turned away from the waterfront and drove north, fish market on its left." },
-    { time: "8:15 AM", kind: "radio", text: "\"Unit 4 to base. They went west at the junction. Repeat, west. Towards the market. Over.\"" },
-    { time: "8:20 AM", kind: "witness", text: "A baker unloading on the western edge of town saw the van go by, heading north." },
-    { time: "8:30 AM", kind: "radio", text: "\"They didn't turn. Still going north along the edge of town. Straight on. Over.\"" },
-    { time: "8:35 AM", kind: "sighting", seg: [[0,1],[1,1]], dir: [[0,1],[1,1]],
-      text: "A paper boy at the top of the western road saw the van take a right and head east." },
-    { time: "8:40 AM", kind: "radio", text: "\"Van keeps rolling east. No turns. Traffic is light.\"" },
-    { time: "8:50 AM", kind: "witness", text: "Cathedral caretaker: a van drove past heading east. The cathedral was on its left." },
-    { time: "8:55 AM", kind: "sighting", seg: [[3,1],[4,1]], dir: [[3,1],[4,1]],
-      text: "Street vendor reports the same van going east again. No turn yet." },
-    { time: "9:05 AM", kind: "radio", text: "\"Van turned right. Heading for the station. I repeat, they are heading for the station.\"" },
-    { time: "9:15 AM", kind: "sighting", seg: [[4,2],[3,2]], dir: [[4,2],[3,2]],
-      text: "A station guard saw the van pass by on the road above the station, driving west." },
-    { time: "9:25 AM", kind: "radio", text: "\"They're circling the block! They just crossed their own tracks, straight over the junction we passed earlier. Now northbound.\"" },
-    { time: "9:35 AM", kind: "witness", text: "The cathedral caretaker again: the van went north past the cathedral. Cathedral on their left this time." },
-    { time: "9:45 AM", kind: "radio", text: "\"Hard right at the top road. Eastbound. Hospital's coming up on the right.\"" },
-    { time: "10:00 AM", kind: "sighting", seg: [[4,0],[5,0]], dir: [[4,0],[5,0]],
-      text: "A nurse on her break saw the van go east, hospital on its right, and stop at the last house on the road. Radio then went silent." }
+    { time: "8:00 AM", kind: "report", text: "Surveillance log: the suspect is placed in a dark van at the port gate. Van departs 8:00. In this traffic it covers exactly one block every 8 minutes. It never stops, never turns back, and never drives the same stretch of street twice." },
+    { time: "8:12 AM", kind: "sighting", seg: [[1,4],[1,3]], dir: [[1,4],[1,3]],
+      text: "Traffic camera: the dark van went past with the park on its right." },
+    { time: "8:20 AM", kind: "radio", text: "\"Unit 4. They just turned left. The fish market's on their left now. Over.\"" },
+    { time: "8:44 AM", kind: "sighting", seg: [[0,1],[1,1]], dir: [[0,1],[1,1]],
+      text: "A paper boy saw the dark van go by." },
+    { time: "8:52 AM", kind: "witness", text: "A shopkeeper saw a white delivery van turn down towards the waterfront." },
+    { time: "9:00 AM", kind: "witness", text: "Cathedral caretaker: the dark van drove past with the cathedral on its left." },
+    { time: "9:24 AM", kind: "sighting", seg: [[4,2],[3,2]], dir: [[4,2],[3,2]],
+      text: "A jogger saw the dark van go by." },
+    { time: "9:30 AM", kind: "radio", text: "\"Unit 2. Lost the grey sedan near the hospital. Disregard, wrong vehicle. Over.\"" },
+    { time: "9:56 AM", kind: "sighting", seg: [[4,0],[5,0]], dir: [[4,0],[5,0]],
+      text: "A nurse on her break: the dark van passed with the hospital on its right, then pulled up at the last house on the road. The radio went silent." }
   ];
 
   // ------------------------------------------------------------- helpers
