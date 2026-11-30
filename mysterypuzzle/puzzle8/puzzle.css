@@ -1,0 +1,106 @@
+.ds-folder { width: 100%; position: relative; padding-top: 1.6rem; }
+.ds-tab {
+  position: absolute; top: 0; left: 1.5rem; background: #d9b77a; color: #4a3712;
+  font: 700 .8rem "Courier New", monospace; letter-spacing: .1em;
+  padding: .3rem 1.2rem; border-radius: .4rem .4rem 0 0;
+}
+.ds-paper {
+  position: relative; background: #fbf8ef;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 4px);
+  border: 1rem solid #d9b77a; border-radius: .4rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  padding: 2rem 2rem 1.5rem; color: #23201a;
+  font-family: "Courier New", Courier, monospace; font-size: .95rem; line-height: 1.5;
+}
+.ds-clip {
+  position: absolute; top: -1.6rem; right: 3rem; width: 1.4rem; height: 4.2rem;
+  border: 3px solid #8a8f96; border-radius: .8rem; border-bottom-color: #8a8f96;
+}
+.ds-stamp {
+  position: absolute; top: 1.8rem; right: 2rem; transform: rotate(-12deg);
+  color: rgba(185, 28, 28, .78); border: 4px double rgba(185, 28, 28, .78);
+  font: 900 1.5rem "Courier New", monospace; letter-spacing: .12em;
+  padding: .15rem .6rem; border-radius: .3rem; pointer-events: none;
+}
+
+.ds-letterhead { border-bottom: 3px double #23201a; padding-bottom: .5rem; margin-bottom: 1rem; }
+.ds-agency { font: 900 1.35rem "Playfair Display", serif; letter-spacing: .06em; }
+.ds-unit { font-size: .85rem; text-transform: uppercase; letter-spacing: .12em; }
+
+.ds-meta, .ds-fields, .ds-inv { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .88rem; }
+.ds-meta th, .ds-meta td, .ds-inv th, .ds-inv td { border: 1px solid #8c836f; padding: .25rem .5rem; vertical-align: top; }
+.ds-meta th, .ds-fields th, .ds-inv thead th { background: #efe8d6; text-transform: uppercase; font-size: .75rem; letter-spacing: .08em; }
+.ds-fields th { width: 8rem; text-align: left; padding: .25rem .5rem; border-bottom: 1px dashed #b5ac97; }
+.ds-fields td { padding: .25rem .5rem; border-bottom: 1px dashed #b5ac97; }
+.ds-status { color: #b91c1c; font-weight: 700; letter-spacing: .1em; }
+
+.ds-h {
+  font: 700 1rem "Courier New", monospace; text-transform: uppercase; letter-spacing: .12em;
+  border-bottom: 1px solid #23201a; margin: 1.5rem 0 .6rem; padding-bottom: .2rem;
+}
+.ds-list { padding-left: 1.2rem; }
+.ds-list li { margin-bottom: .35rem; }
+.ds-small { font-size: .8rem; font-style: italic; }
+
+.ds-profile { display: flex; gap: 1rem; align-items: flex-start; }
+.ds-mug { flex: 0 0 9rem; text-align: center; }
+.ds-mug-box {
+  height: 11rem; border: 2px dashed #8c836f; background: #ece5d3;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .8rem; letter-spacing: .1em;
+}
+.ds-mug-note { font-size: .7rem; margin-top: .3rem; font-style: italic; }
+.ds-fields { flex: 1; }
+
+/* classified bars */
+.ds-x {
+  display: inline-block; height: 1em; vertical-align: -.1em;
+  background: #111; cursor: not-allowed; border-radius: 1px;
+}
+
+/* photos: one column, logged top to bottom */
+.ds-photos { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; margin: 1rem 0 .5rem; }
+.ds-polaroid {
+  position: relative; width: 100%; max-width: 300px; margin: 0; background: #fff;
+  padding: .7rem .7rem 1rem; box-shadow: 0 3px 10px rgba(0,0,0,.25);
+}
+.ds-polaroid::before {
+  content: ""; position: absolute; top: -.7rem; left: 50%; width: 5rem; height: 1.4rem;
+  margin-left: -2.5rem; background: rgba(230, 220, 170, .7); transform: rotate(-3deg);
+}
+.ds-polaroid svg { display: block; width: 100%; height: auto; filter: grayscale(1) sepia(.25) contrast(1.05); }
+.ds-polaroid figcaption { font-size: .8rem; margin-top: .5rem; line-height: 1.35; }
+.ds-tilt-l  { transform: rotate(-2.5deg); }
+.ds-tilt-r  { transform: rotate(2deg); }
+.ds-tilt-l2 { transform: rotate(-1deg); }
+
+/* field narrative: fixed lines, never reflow */
+.ds-narr {
+  counter-reset: ln; list-style: none; padding: .6rem .8rem; margin: 0;
+  background: #f3eedf; border-left: 3px solid #8c836f; overflow-x: auto;
+}
+.ds-narr li { counter-increment: ln; white-space: pre; font-size: .9rem; }
+.ds-narr li::before { content: counter(ln) "  "; color: #9a917c; }
+
+.ds-memo { border: 1px solid #8c836f; padding: .75rem 1rem; background: #fffdf6; font-style: italic; }
+.ds-memo p { margin-bottom: .4rem; }
+.ds-sign { text-align: right; font-style: normal; }
+
+.ds-hintbox { margin-top: 1.5rem; border-top: 1px dashed #8c836f; padding-top: .8rem; }
+.ds-hints { margin: .6rem 0 0; padding-left: 1.4rem; font-size: .88rem; }
+.ds-hints li { margin-bottom: .3rem; }
+
+.ds-toast {
+  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+  background: #23201a; color: #fbf8ef; padding: .5rem 1rem; border-radius: .3rem;
+  font: 700 .9rem "Courier New", monospace; z-index: 1000;
+}
+.ds-toast[hidden] { display: none; }
+
+@media (max-width: 576px) {
+  .ds-paper { padding: 1.4rem .9rem 1rem; border-width: .5rem; }
+  .ds-stamp { font-size: 1rem; top: 1rem; right: .6rem; }
+  .ds-profile { flex-direction: column; }
+  .ds-mug { flex-basis: auto; width: 9rem; }
+  .ds-narr li { font-size: .78rem; }
+}
