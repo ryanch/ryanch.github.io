@@ -1,6 +1,13 @@
 {
   "projects": [
     {
+      "title": "Checkpoint Clock",
+      "description": "ESP32 flip clock with a touchscreen that you can build with one board and a few 3D printed parts. There's no soldering or coding required, and it takes about an hour of hands-on time, not counting printing.",
+      "url": "https://www.instructables.com/ESP32-Flip-Clock-With-Touchscreen-Checkpoint-Clock/",
+      "tags": ["esp32", "3dprinted"],
+      "icon": "🕰️"
+    },
+    {
       "title": "Puzzle 07",
       "description": "A puzzle hunt that I created for fun to challenge my co-workers.",
       "url": "https://ryanch.github.io/puzzle07/index.html",
