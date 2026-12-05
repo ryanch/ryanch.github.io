@@ -38,10 +38,11 @@
       "manifestPath": "projects/checkpoint-clock/manifest.json",
       "description": "Touchscreen flip clock, calendar and countdown timer for the WT32-SC01-PLUS.",
       "dateAdded": "2026-11-09",
-      "lastUpdated": "2026-11-09",
+      "lastUpdated": "2026-12-04",
       "sourcePaths": {
         "bootloader": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/bootloader.bin",
         "partitions": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/partitions.bin",
+        "boot_app0": "/Users/ryanch/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin",
         "firmware": "/Users/ryanch/Documents/esp32_checkpoint_clock/.pio/build/WT32-SC01-PLUS/firmware.bin"
       }
     }

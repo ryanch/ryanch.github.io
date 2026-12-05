@@ -67,8 +67,10 @@ Each project is self-contained with its own manifest and firmware binaries.
 **Firmware Manifests** (per-project `manifest.json`)
 - Defines firmware build configuration for ESP Web Tools
 - Specifies chip family and binary parts with flash offsets
-- Standard ESP32/S2/S3: bootloader@0x1000, partitions@0x8000, firmware@0x10000
-- Other chips (ESP8266, C2, C3, C6, H2): firmware@0x0
+- ESP32 and S2: bootloader@0x1000; S3, C2, C3, C6, H2: bootloader@0x0
+- All ESP32 variants: partitions@0x8000, firmware@0x10000, plus boot_app0@0xe000 if the partition table has otadata there
+- ESP8266: firmware@0x0
+- Checkpoint Clock is published from its own repo with `tools/publish_web_flasher.py`, which takes offsets from PlatformIO
 
 **Styling** (`style.css`)
 - Industrial steampunk aesthetic with circuit board patterns
@@ -167,12 +169,12 @@ Defined in `scripts/add_project.py` CHIP_OFFSETS dictionary:
 
 ```python
 CHIP_OFFSETS = {
-    "ESP32": {"bootloader": 4096, "partitions": 32768, "firmware": 65536},
-    "ESP32-S2": {"bootloader": 4096, "partitions": 32768, "firmware": 65536},
-    "ESP32-S3": {"bootloader": 4096, "partitions": 32768, "firmware": 65536},
     "ESP8266": {"firmware": 0},
-    "ESP32-C2": {"firmware": 0},
-    # ... etc
+    "ESP32": _offsets(0x1000),     # bootloader offset; the rest is shared
+    "ESP32-S2": _offsets(0x1000),
+    "ESP32-S3": _offsets(0x0),
+    "ESP32-C6": _offsets(0x0),
+    # ... C2, C3, H2 also use 0x0
 }
 ```
 

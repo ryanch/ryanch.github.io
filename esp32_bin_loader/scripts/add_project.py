@@ -28,17 +28,25 @@ SUPPORTED_CHIPS = [
     "ESP32-S3"
 ]
 
-# Flash offsets for different chips (in decimal)
+def _offsets(bootloader):
+    return {"bootloader": bootloader, "partitions": 0x8000,
+            "boot_app0": 0xe000, "firmware": 0x10000}
+
+# Flash offsets for different chips. The ROM of the original ESP32 and the S2
+# loads the bootloader from 0x1000; newer chips load it from 0x0.
 CHIP_OFFSETS = {
     "ESP8266": {"firmware": 0},
-    "ESP32": {"bootloader": 4096, "partitions": 32768, "firmware": 65536},
-    "ESP32-C2": {"firmware": 0},
-    "ESP32-C3": {"firmware": 0},
-    "ESP32-C6": {"firmware": 0},
-    "ESP32-H2": {"firmware": 0},
-    "ESP32-S2": {"bootloader": 4096, "partitions": 32768, "firmware": 65536},
-    "ESP32-S3": {"bootloader": 4096, "partitions": 32768, "firmware": 65536}
+    "ESP32": _offsets(0x1000),
+    "ESP32-C2": _offsets(0x0),
+    "ESP32-C3": _offsets(0x0),
+    "ESP32-C6": _offsets(0x0),
+    "ESP32-H2": _offsets(0x0),
+    "ESP32-S2": _offsets(0x1000),
+    "ESP32-S3": _offsets(0x0)
 }
+
+BOOT_APP0_DEFAULT = (Path.home() / ".platformio/packages/framework-arduinoespressif32"
+                     / "tools/partitions/boot_app0.bin")
 
 def create_slug(project_name):
     """Convert project name to URL-safe slug"""
@@ -57,6 +65,40 @@ def validate_binary_file(file_path):
     if path.suffix.lower() != '.bin':
         raise ValueError(f"Not a .bin file: {file_path}")
     return path
+
+def has_otadata(partitions_path):
+    """True if the partition table has an OTA data partition at 0xe000"""
+    data = Path(partitions_path).read_bytes()
+    for i in range(0, len(data) - 31, 32):
+        entry = data[i:i + 32]
+        if entry[:2] != b"\xaa\x50":
+            break
+        if entry[2] == 1 and entry[3] == 0 and int.from_bytes(entry[4:8], "little") == 0xe000:
+            return True
+    return False
+
+def ask_boot_app0(chip_family, binaries, source_paths, stored_path=None):
+    """Prompt for boot_app0.bin when the partition table calls for it"""
+    if "boot_app0" not in CHIP_OFFSETS[chip_family] or "partitions" not in binaries:
+        return
+    if not has_otadata(binaries["partitions"]):
+        return
+
+    default_path = stored_path or (str(BOOT_APP0_DEFAULT) if BOOT_APP0_DEFAULT.exists() else None)
+    while True:
+        hint = f"[{default_path}]" if default_path else "(or 'skip' to omit)"
+        file_path = input(f"  boot_app0.bin path {hint}: ").strip() or default_path
+        if not file_path or file_path.lower() == "skip":
+            return
+        try:
+            binaries["boot_app0"] = validate_binary_file(file_path)
+            source_paths["boot_app0"] = str(Path(file_path).expanduser().resolve())
+            print(f"    ✓ Valid ({binaries['boot_app0'].stat().st_size:,} bytes)")
+            return
+        except (FileNotFoundError, ValueError) as e:
+            print(f"    ✗ {e}")
+            if file_path == default_path:
+                default_path = None
 
 def load_registry():
     """Load registry.json and return the parsed dict"""
@@ -188,6 +230,8 @@ def get_update_input(existing_project):
                 if file_path == default_path:
                     default_path = None
 
+    ask_boot_app0(chip_family, binaries, source_paths, stored_paths.get("boot_app0"))
+
     # Optional description
     if current_desc:
         desc_input = input(f"\nDescription [{current_desc}]: ").strip()
@@ -264,6 +308,8 @@ def get_user_input():
                 break
             except (FileNotFoundError, ValueError) as e:
                 print(f"    ✗ {e}")
+
+    ask_boot_app0(chip_family, binaries, source_paths)
 
     # Optional description
     description = input("\nOptional description: ").strip()
