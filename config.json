@@ -76,6 +76,13 @@
       "url": "https://ryanch.github.io/serial_monitor/index.html",
       "tags": ["esp32", "tool"],
       "icon": "📟"
+    },
+    {
+      "title": "Text Chess",
+      "description": "Chess played over text.",
+      "url": "https://ryanch.github.io/textchess/index.html",
+      "tags": ["game"],
+      "icon": "♟️"
     }
   ]
 }
