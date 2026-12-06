@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Text Chess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, personal game tool; the board is the hero.
+   IDEA: a chess board that talks in text messages (outgoing blue bubble, incoming grey bubble).
+   PICTURE: the walnut-and-maple board itself, full width on a phone.
+   COLOUR and TYPE: warm wood board, ink text, one Messages-blue accent; Manrope.
+   LAYOUT: title + status, board, then the two message bubbles, then move list and tools. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f2,#121214);--card:light-dark(#ffffff,#1d1d21);--ink:light-dark(#18181b,#f2f2f3);--mute:light-dark(#62626b,#a3a3ad);
+--line:light-dark(#e3e1dc,#2d2d33);--lite:#ecd7b0;--dark:#ae7a4f;--blue:#0a7cff;--grey:light-dark(#e9e9eb,#2b2b30);
+--sel:rgba(10,124,255,.45);--last:rgba(255,214,0,.42);--bad:light-dark(#c4271c,#ff6b5e);--good:light-dark(#137a3a,#4fd17f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:560px;margin:0 auto;padding:14px 12px 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px 10px}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+#status{font-weight:700;font-size:15px;text-align:right}
+#status.alert{color:var(--bad)}
+.boardwrap{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 30px -12px rgba(60,30,0,.45)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sq{position:relative;background:var(--lite);border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sq.d{background:var(--dark)}
+.sq img{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none}
+.sq.last::before,.sq.sel::before,.sq.chk::before{content:"";position:absolute;inset:0}
+.sq.last::before{background:var(--last)}
+.sq.sel::before{background:var(--sel)}
+.sq.chk::before{background:radial-gradient(circle,rgba(255,30,30,.85) 0,rgba(255,30,30,.35) 55%,transparent 75%)}
+.sq.tgt::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,20,20,.28)}
+.sq.tgt.cap::after{left:4%;top:4%;width:92%;height:92%;background:none;border:5px solid rgba(20,20,20,.28)}
+.sq .cf,.sq .cr{position:absolute;font-size:10px;font-weight:800;line-height:1;opacity:.8;pointer-events:none}
+.sq .cf{right:3px;bottom:2px}.sq .cr{left:3px;top:3px}
+.sq.d .cf,.sq.d .cr{color:var(--lite)}.sq:not(.d) .cf,.sq:not(.d) .cr{color:var(--dark)}
+#promo{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#promo.on{display:flex}
+#promo p{color:#fff;margin:0;font-weight:700}
+#promo div{display:flex;gap:8px;background:var(--card);padding:8px;border-radius:12px}
+#promo button{width:64px;height:64px;border:0;border-radius:8px;background:var(--lite);padding:4px}
+#promo img{width:100%;height:100%}
+.bubbles{display:grid;gap:12px;margin-top:16px}
+.bub{border-radius:20px;padding:12px 14px}
+.out{background:var(--blue);color:#fff;margin-left:12%;border-bottom-right-radius:6px}
+.in{background:var(--grey);margin-right:12%;border-bottom-left-radius:6px}
+.lab{font-size:13px;font-weight:700;opacity:.8;margin:0 0 4px}
+#outText{font-size:18px;font-weight:700;margin:0 0 10px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:0;cursor:pointer;background:var(--card);color:var(--ink)}
+.out button.b{background:#fff;color:var(--blue)}
+button.b.pri{background:var(--blue);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#copied{font-size:14px;font-weight:600}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);resize:none;min-height:52px;margin-bottom:10px}
+#msg{margin:8px 2px 0;font-size:15px;font-weight:600;min-height:1.5em}
+#msg.bad{color:var(--bad)}#msg.good{color:var(--good)}
+#msg small{display:block;font-weight:500;color:var(--mute)}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:16px}
+h2{font-size:15px;margin:0 0 8px;font-weight:800}
+#moves{margin:0;padding:0;list-style:none;display:grid;gap:2px;max-height:260px;overflow:auto;font-size:15px}
+#moves li{display:grid;grid-template-columns:2.2em 1fr;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+#moves li:last-child{border:0}
+#moves .n{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+#moves .who{font-size:12px;color:var(--mute);font-weight:700}
+.empty{color:var(--mute);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button.b{border:1px solid var(--line)}
+#newg,#backup{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#newg.on,#backup.on{display:block}
+.seg{display:flex;gap:8px;margin:8px 0 12px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer}
+.seg input{width:20px;height:20px;accent-color:var(--blue)}
+.fine{font-size:13px;color:var(--mute);margin:14px 4px 0}
+@media (prefers-reduced-motion:no-preference){.bub{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Text Chess</h1><div id="status" role="status">Loading…</div></header>
+
+  <div class="boardwrap">
+    <div id="board" aria-label="Chess board"></div>
+    <div id="promo"><p>Promote pawn to:</p><div id="promoBtns"></div></div>
+  </div>
+
+  <div class="bubbles">
+    <div class="bub out" id="outBox">
+      <p class="lab">Your move to text</p>
+      <p id="outText">Make a move on the board.</p>
+      <div class="row"><button class="b" id="copyBtn" disabled>Copy</button><span id="copied" aria-live="polite"></span></div>
+    </div>
+    <div class="bub in">
+      <p class="lab">Friend's move (paste here)</p>
+      <textarea id="inText" rows="1" placeholder="e.g. Knight C6 to D5 take pawn" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button class="b pri" id="playBtn">Check and play</button><button class="b" id="pasteBtn">Paste</button></div>
+      <div id="msg" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Moves</h2>
+    <ol id="moves"></ol>
+  </section>
+
+  <section class="panel">
+    <div class="tools">
+      <button class="b" id="undoBtn">Undo last move</button>
+      <button class="b" id="newBtn">New game</button>
+      <button class="b" id="bkBtn">Backup</button>
+    </div>
+    <div id="newg">
+      <h2>Start a new game? The current game will be replaced.</h2>
+      <div class="seg">
+        <label><input type="radio" name="col" value="w" checked> I play White</label>
+        <label><input type="radio" name="col" value="b"> I play Black</label>
+      </div>
+      <p class="lab">Who moves first?</p>
+      <div class="seg">
+        <label><input type="radio" name="first" value="me" checked> Me</label>
+        <label><input type="radio" name="first" value="friend"> My friend</label>
+      </div>
+      <p class="empty" id="firstNote"></p>
+      <div class="row"><button class="b pri" id="startBtn">Start new game</button><button class="b" id="cancelNew">Cancel</button></div>
+    </div>
+    <div id="backup">
+      <p class="empty">This game is saved in this browser only. Copy the code below to keep a backup or move the game to another device, then paste a code here to load it.</p>
+      <textarea id="bkText" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <div class="row"><button class="b" id="bkCopy">Copy code</button><button class="b" id="bkLoad">Load this code</button><span id="bkMsg"></span></div>
+    </div>
+  </section>
+  <p class="fine">Saved automatically in this browser. Piece art: Colin M.L. Burnett (CC BY-SA 3.0).</p>
+</main>
+<script>
+var PIECE_IMG = {"wP": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "wB": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==", "wN": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==", "wR": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "wQ": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=", "wK": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==", "bP": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "bB": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+", "bN": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==", "bR": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "bQ": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+", "bK": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4="};
+
+// Chess rules engine + move-text formatting/parsing. No dependencies.
+// Board: array of 64, index = rank*8 + file (a1 = 0, h8 = 63). Piece = 'wP','bN', etc or null.
+var Chess = (function () {
+  var FILES = 'abcdefgh';
+  var NAMES = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
+  var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  function sq(name) { return FILES.indexOf(name[0].toLowerCase()) + 8 * (parseInt(name[1], 10) - 1); }
+  function sqName(i) { return FILES[i % 8] + (Math.floor(i / 8) + 1); }
+  function fileOf(i) { return i % 8; }
+  function rankOf(i) { return i >> 3; }
+  function other(c) { return c === 'w' ? 'b' : 'w'; }
+  function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+
+  function fromFEN(fen) {
+    var p = fen.trim().split(/\s+/), board = new Array(64).fill(null), rows = p[0].split('/');
+    for (var r = 0; r < 8; r++) {
+      var f = 0;
+      for (var ch of rows[r]) {
+        if (/\d/.test(ch)) f += +ch;
+        else { board[(7 - r) * 8 + f] = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase(); f++; }
+      }
+    }
+    var c = p[2] || '-';
+    return {
+      board: board, turn: p[1] || 'w',
+      castle: { K: c.includes('K'), Q: c.includes('Q'), k: c.includes('k'), q: c.includes('q') },
+      ep: p[3] && p[3] !== '-' ? sq(p[3]) : -1,
+      half: +(p[4] || 0), full: +(p[5] || 1)
+    };
+  }
+  function toFEN(s, positionOnly) {
+    var rows = [];
+    for (var r = 7; r >= 0; r--) {
+      var row = '', e = 0;
+      for (var f = 0; f < 8; f++) {
+        var pc = s.board[r * 8 + f];
+        if (!pc) { e++; continue; }
+        if (e) { row += e; e = 0; }
+        row += pc[0] === 'w' ? pc[1] : pc[1].toLowerCase();
+      }
+      rows.push(row + (e || ''));
+    }
+    var c = (s.castle.K ? 'K' : '') + (s.castle.Q ? 'Q' : '') + (s.castle.k ? 'k' : '') + (s.castle.q ? 'q' : '') || '-';
+    var base = rows.join('/') + ' ' + s.turn + ' ' + c + ' ' + (s.ep >= 0 ? sqName(s.ep) : '-');
+    return positionOnly ? base : base + ' ' + s.half + ' ' + s.full;
+  }
+  function clone(s) {
+    return { board: s.board.slice(), turn: s.turn, castle: Object.assign({}, s.castle), ep: s.ep, half: s.half, full: s.full };
+  }
+
+  var KN = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+  var KG = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  var DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]], ORTH = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function at(f, r) { return f >= 0 && f < 8 && r >= 0 && r < 8 ? r * 8 + f : -1; }
+
+  function attacked(board, i, by) {
+    var f = fileOf(i), r = rankOf(i), k, t, pc;
+    var pr = by === 'w' ? r - 1 : r + 1;
+    for (var df of [-1, 1]) { t = at(f + df, pr); if (t >= 0 && board[t] === by + 'P') return true; }
+    for (k of KN) { t = at(f + k[0], r + k[1]); if (t >= 0 && board[t] === by + 'N') return true; }
+    for (k of KG) { t = at(f + k[0], r + k[1]); if (t >= 0 && board[t] === by + 'K') return true; }
+    for (var set of [[DIAG, 'B'], [ORTH, 'R']]) {
+      for (k of set[0]) {
+        var ff = f + k[0], rr = r + k[1];
+        while ((t = at(ff, rr)) >= 0) {
+          pc = board[t];
+          if (pc) { if (pc[0] === by && (pc[1] === set[1] || pc[1] === 'Q')) return true; break; }
+          ff += k[0]; rr += k[1];
+        }
+      }
+    }
+    return false;
+  }
+  function kingSq(board, c) { return board.indexOf(c + 'K'); }
+  function inCheck(s, c) { c = c || s.turn; return attacked(s.board, kingSq(s.board, c), other(c)); }
+
+  function pseudo(s) {
+    var out = [], b = s.board, c = s.turn, o = other(c);
+    function add(from, to, extra) { out.push(Object.assign({ from: from, to: to, piece: b[from][1], captured: b[to] ? b[to][1] : null }, extra || {})); }
+    for (var i = 0; i < 64; i++) {
+      var pc = b[i]; if (!pc || pc[0] !== c) continue;
+      var f = fileOf(i), r = rankOf(i), t, k;
+      if (pc[1] === 'P') {
+        var dir = c === 'w' ? 1 : -1, last = c === 'w' ? 7 : 0, startR = c === 'w' ? 1 : 6;
+        var push = function (from, to, extra) {
+          if (rankOf(to) === last) for (var pp of ['Q', 'R', 'B', 'N']) add(from, to, Object.assign({ promo: pp }, extra || {}));
+          else add(from, to, extra);
+        };
+        t = at(f, r + dir);
+        if (t >= 0 && !b[t]) {
+          push(i, t);
+          var t2 = at(f, r + 2 * dir);
+          if (r === startR && !b[t2]) add(i, t2, { double: true });
+        }
+        for (var df of [-1, 1]) {
+          t = at(f + df, r + dir); if (t < 0) continue;
+          if (b[t] && b[t][0] === o) push(i, t);
+          else if (t === s.ep) add(i, t, { ep: true, captured: 'P' });
+        }
+      } else if (pc[1] === 'N' || pc[1] === 'K') {
+        for (k of (pc[1] === 'N' ? KN : KG)) {
+          t = at(f + k[0], r + k[1]);
+          if (t >= 0 && (!b[t] || b[t][0] === o)) add(i, t);
+        }
+        if (pc[1] === 'K') {
+          var home = c === 'w' ? 4 : 60;
+          if (i === home && !attacked(b, i, o)) {
+            var KS = c === 'w' ? 'K' : 'k', QS = c === 'w' ? 'Q' : 'q';
+            if (s.castle[KS] && !b[i + 1] && !b[i + 2] && b[i + 3] === c + 'R' && !attacked(b, i + 1, o) && !attacked(b, i + 2, o)) add(i, i + 2, { castle: 'K' });
+            if (s.castle[QS] && !b[i - 1] && !b[i - 2] && !b[i - 3] && b[i - 4] === c + 'R' && !attacked(b, i - 1, o) && !attacked(b, i - 2, o)) add(i, i - 2, { castle: 'Q' });
+          }
+        }
+      } else {
+        var dirs = pc[1] === 'B' ? DIAG : pc[1] === 'R' ? ORTH : DIAG.concat(ORTH);
+        for (k of dirs) {
+          var ff = f + k[0], rr = r + k[1];
+          while ((t = at(ff, rr)) >= 0) {
+            if (!b[t]) add(i, t);
+            else { if (b[t][0] === o) add(i, t); break; }
+            ff += k[0]; rr += k[1];
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function apply(s, m) {
+    var n = clone(s), b = n.board, c = s.turn, pc = b[m.from];
+    b[m.to] = m.promo ? c + m.promo : pc; b[m.from] = null;
+    if (m.ep) b[m.to + (c === 'w' ? -8 : 8)] = null;
+    if (m.castle === 'K') { b[m.from + 1] = b[m.from + 3]; b[m.from + 3] = null; }
+    if (m.castle === 'Q') { b[m.from - 1] = b[m.from - 4]; b[m.from - 4] = null; }
+    if (pc[1] === 'K') { if (c === 'w') n.castle.K = n.castle.Q = false; else n.castle.k = n.castle.q = false; }
+    var rk = { 0: 'Q', 7: 'K', 56: 'q', 63: 'k' };
+    if (rk[m.from]) n.castle[rk[m.from]] = false;
+    if (rk[m.to]) n.castle[rk[m.to]] = false;
+    n.ep = m.double ? (m.from + m.to) / 2 : -1;
+    n.half = pc[1] === 'P' || m.captured ? 0 : s.half + 1;
+    if (c === 'b') n.full++;
+    n.turn = other(c);
+    return n;
+  }
+
+  function legal(s) {
+    return pseudo(s).filter(function (m) { var n = apply(s, m); return !attacked(n.board, kingSq(n.board, s.turn), n.turn); });
+  }
+
+  function perft(s, d) {
+    if (d === 0) return 1;
+    var ms = legal(s), n = 0;
+    if (d === 1) return ms.length;
+    for (var m of ms) n += perft(apply(s, m), d - 1);
+    return n;
+  }
+
+  function insufficient(s) {
+    var rest = [];
+    for (var i = 0; i < 64; i++) { var p = s.board[i]; if (p && p[1] !== 'K') rest.push({ p: p, i: i }); }
+    if (rest.length === 0) return true;
+    if (rest.length === 1 && (rest[0].p[1] === 'B' || rest[0].p[1] === 'N')) return true;
+    if (rest.every(function (x) { return x.p[1] === 'B'; })) {
+      var col = rest.map(function (x) { return (fileOf(x.i) + rankOf(x.i)) % 2; });
+      if (col.every(function (v) { return v === col[0]; })) return true;
+    }
+    return false;
+  }
+
+  // Game status. history = array of position keys (toFEN positionOnly) including current.
+  function status(s, keys) {
+    var ms = legal(s), chk = inCheck(s);
+    if (!ms.length) return chk ? { over: true, result: 'checkmate', winner: other(s.turn), check: true } : { over: true, result: 'stalemate' };
+    if (insufficient(s)) return { over: true, result: 'insufficient material', check: chk };
+    if (s.half >= 100) return { over: true, result: '50-move rule', check: chk };
+    if (keys) {
+      var cur = toFEN(s, true), n = keys.filter(function (k) { return k === cur; }).length;
+      if (n >= 3) return { over: true, result: 'threefold repetition', check: chk };
+    }
+    return { over: false, check: chk };
+  }
+
+  // ---------- Text formatting ----------
+  // e.g. "Pawn E2 to E4", "Knight C6 to D5 take pawn", "King E1 to G1 castle kingside",
+  // "Pawn E7 to E8 promote to queen", "... take pawn en passant", "..., check" / "..., checkmate"
+  function describe(s, m) {
+    var t = cap(NAMES[m.piece]) + ' ' + sqName(m.from).toUpperCase() + ' to ' + sqName(m.to).toUpperCase();
+    if (m.captured) t += ' take ' + NAMES[m.captured];
+    if (m.ep) t += ' en passant';
+    if (m.castle) t += m.castle === 'K' ? ' castle kingside' : ' castle queenside';
+    if (m.promo) t += ' promote to ' + NAMES[m.promo];
+    var n = apply(s, m), st = status(n);
+    if (st.result === 'checkmate') t += ', checkmate';
+    else if (st.check) t += ', check';
+    return t;
+  }
+
+  // ---------- Text parsing ----------
+  var WORD2P = { pawn: 'P', pawns: 'P', p: 'P', knight: 'N', night: 'N', horse: 'N', kight: 'N', knite: 'N', n: 'N', bishop: 'B', b: 'B', rook: 'R', castle: 'R', tower: 'R', r: 'R', queen: 'Q', q: 'Q', king: 'K', k: 'K' };
+  function pieceWord(w) { return w ? WORD2P[w.toLowerCase()] || null : null; }
+
+  // Returns {ok:true, move, text} or {ok:false, reason}
+  function parse(s, raw) {
+    var txt = String(raw || '').replace(/[‘’“”"'`]/g, '').replace(/\s+/g, ' ').trim();
+    if (!txt) return { ok: false, reason: 'Paste a move first.' };
+    var low = txt.toLowerCase();
+    var moves = legal(s), side = s.turn === 'w' ? 'White' : 'Black';
+    if (!moves.length) return { ok: false, reason: 'The game is over; no moves are possible.' };
+
+    // Castling by words / notation
+    var castleKind = null;
+    if (/\b(o-o-o|0-0-0)\b|queen ?side|long castle|castles? long/.test(low)) castleKind = 'Q';
+    else if (/\b(o-o|0-0)\b|king ?side|short castle|castles? short/.test(low)) castleKind = 'K';
+
+    // squares: "e2", "E 2"
+    var sqs = [], re = /(?:^|[^a-z])([a-h]) ?([1-8])(?![0-9])/g, mm;
+    while ((mm = re.exec(low))) sqs.push(sq(mm[1] + mm[2]));
+
+    // promotion piece
+    var promo = null, pm = low.match(/(?:promot\w*|becomes?|=|to a|into a?n?)\s*(?:to\s+)?(?:an?\s+)?(queen|rook|bishop|knight|horse|q|r|b|n)\b/);
+    if (pm) promo = pieceWord(pm[1]);
+    else { var pm2 = low.match(/[a-h][18]\s*\(?([qrbn])\)?\b/); if (pm2) promo = pieceWord(pm2[1]); }
+
+    // capture claim: "take(s)/takes/capture(s)/x <piece>"
+    var capWord = /\b(take|takes|taking|took|capture|captures|capturing|x)\b/.test(low) || /[a-h][1-8]x[a-h][1-8]/.test(low);
+    var capPiece = null, cm = low.match(/\b(?:take|takes|taking|took|capture|captures|capturing)\s+(?:the\s+|your\s+|my\s+|a\s+|an\s+)?(pawn|knight|night|horse|bishop|rook|queen|king)\b/);
+    if (cm) capPiece = pieceWord(cm[1]);
+
+    // moving piece word = first piece word not part of capture or promotion phrase
+    var stripped = low;
+    if (cm) stripped = stripped.replace(cm[0], ' ');
+    if (pm) stripped = stripped.replace(pm[0], ' ');
+    var pw = stripped.match(/\b(pawn|knight|night|horse|bishop|rook|queen|king)\b/);
+    var piece = pw ? pieceWord(pw[1]) : null;
+    if (!pw && /\bcastle\b/.test(stripped) && sqs.length >= 2) piece = null;
+
+    function finish(m) {
+      var notes = [];
+      if (capWord && !m.captured) return { ok: false, reason: 'The text says it captures, but ' + sqName(m.to).toUpperCase() + ' is empty, so nothing would be taken.' };
+      if (capPiece && m.captured && capPiece !== m.captured) return { ok: false, reason: 'The text says it takes a ' + NAMES[capPiece] + ', but the piece on ' + sqName(m.ep ? m.to + (s.turn === 'w' ? -8 : 8) : m.to).toUpperCase() + ' is a ' + NAMES[m.captured] + '.' };
+      if (m.captured && !capWord) notes.push('This also captures your ' + NAMES[m.captured] + ' (the text did not say so).');
+      return { ok: true, move: m, text: describe(s, m), notes: notes };
+    }
+
+    // Short algebraic like "Nf3", "exd5", "e4", "Qxe7+", "e8=Q"
+    if (!castleKind) {
+      var san = txt.replace(/[+#!?.]/g, '').replace(/([A-H])([1-8])/g, function (_, f, r) { return f.toLowerCase() + r; }).match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])(?:=?([QRBN]))?$/);
+      if (san) {
+        piece = san[1] || 'P'; if (san[4]) capWord = true;
+        var cand = moves.filter(function (m) {
+          return m.piece === piece && sqName(m.to) === san[5] &&
+            (!san[2] || FILES[fileOf(m.from)] === san[2]) && (!san[3] || rankOf(m.from) + 1 === +san[3]) &&
+            (!m.promo || m.promo === (san[6] || 'Q'));
+        });
+        if (cand.length === 1) return finish(cand[0]);
+        if (cand.length > 1) return { ok: false, reason: 'That could be more than one ' + NAMES[piece] + '. Say which square it moves from.' };
+        return { ok: false, reason: 'No ' + side + ' ' + NAMES[piece] + ' can legally move to ' + san[5].toUpperCase() + '.' };
+      }
+    }
+
+    if (!sqs.length && !castleKind) return { ok: false, reason: 'I could not find any squares in "' + txt + '". Expected something like "Knight C6 to D5".' };
+
+    if (castleKind && sqs.length < 2) {
+      var cm2 = moves.filter(function (m) { return m.castle === castleKind; });
+      if (cm2.length) return finish(cm2[0]);
+      return { ok: false, reason: side + ' cannot castle ' + (castleKind === 'K' ? 'kingside' : 'queenside') + ' right now (' + castleWhy(s, castleKind) + ').' };
+    }
+
+    var from, to;
+    if (sqs.length >= 2) { from = sqs[0]; to = sqs[1]; }
+    else {
+      to = sqs[0];
+      var c1 = moves.filter(function (m) { return m.to === to && (!piece || m.piece === piece); });
+      var uniq = {}; c1.forEach(function (m) { uniq[m.from] = 1; });
+      var froms = Object.keys(uniq);
+      if (froms.length === 1) from = +froms[0];
+      else if (!froms.length) return { ok: false, reason: 'No ' + side + ' ' + (piece ? NAMES[piece] : 'piece') + ' can legally move to ' + sqName(to).toUpperCase() + '.' };
+      else return { ok: false, reason: 'More than one ' + (piece ? NAMES[piece] : 'piece') + ' can reach ' + sqName(to).toUpperCase() + '. Include the starting square.' };
+    }
+
+    var pc = s.board[from], F = sqName(from).toUpperCase(), T = sqName(to).toUpperCase();
+    if (!pc) return { ok: false, reason: 'There is no piece on ' + F + '.' };
+    if (pc[0] !== s.turn) return { ok: false, reason: 'The piece on ' + F + ' is ' + (pc[0] === 'w' ? 'White' : 'Black') + "'s, but it is " + side + "'s turn." };
+    if (piece && pc[1] !== piece) return { ok: false, reason: 'The text says ' + NAMES[piece] + ', but the piece on ' + F + ' is a ' + NAMES[pc[1]] + '.' };
+    var cands = moves.filter(function (m) { return m.from === from && m.to === to; });
+    if (!cands.length) return { ok: false, reason: whyIllegal(s, from, to) };
+    var mv = cands[0];
+    if (cands.length > 1) {
+      mv = cands.filter(function (m) { return m.promo === (promo || 'Q'); })[0];
+      if (!promo) {
+        var tail = low.slice(low.lastIndexOf(sqName(to)) + 2).match(/\b(queen|rook|bishop|knight|horse)\b/);
+        if (tail) { promo = pieceWord(tail[1]); mv = cands.filter(function (m) { return m.promo === promo; })[0]; return finish(mv); }
+        var r = finish(mv); if (r.ok) r.notes.push('No promotion piece was named, so I assumed a queen.'); return r;
+      }
+    }
+    return finish(mv);
+  }
+
+  function castleWhy(s, kind) {
+    var c = s.turn, key = c === 'w' ? kind : kind.toLowerCase(), home = c === 'w' ? 4 : 60;
+    if (!s.castle[key]) return 'the king or that rook has already moved';
+    if (inCheck(s)) return 'the king is in check';
+    var path = kind === 'K' ? [home + 1, home + 2] : [home - 1, home - 2, home - 3];
+    if (path.some(function (i) { return s.board[i]; })) return 'pieces are in the way';
+    return 'the king would pass through or land on an attacked square';
+  }
+
+  function whyIllegal(s, from, to) {
+    var pc = s.board[from], name = NAMES[pc[1]], F = sqName(from).toUpperCase(), T = sqName(to).toUpperCase();
+    var target = s.board[to];
+    if (from === to) return 'The start and end squares are the same.';
+    if (target && target[0] === s.turn) return 'There is already a ' + (s.turn === 'w' ? 'White' : 'Black') + ' ' + NAMES[target[1]] + ' on ' + T + '.';
+    // Is it pseudo-legal (shape OK) but leaves king in check?
+    var ps = pseudo(s).filter(function (m) { return m.from === from && m.to === to; });
+    if (ps.length) return inCheck(s) ? 'That does not get the king out of check.' : 'That would leave the king in check (the ' + name + ' is pinned or the king walks into attack).';
+    if (pc[1] === 'K' && Math.abs(to - from) === 2 && rankOf(to) === rankOf(from)) return 'Castling is not allowed here: ' + castleWhy(s, to > from ? 'K' : 'Q') + '.';
+    var shapes = { P: 'pawns move straight forward one square (two from the start) and capture one square diagonally', N: 'knights move in an L shape', B: 'bishops move diagonally', R: 'rooks move in straight lines', Q: 'queens move in straight lines or diagonally', K: 'kings move one square' };
+    var df = Math.abs(fileOf(to) - fileOf(from)), dr = Math.abs(rankOf(to) - rankOf(from));
+    var shapeOK = { N: df * dr === 2, B: df === dr, R: df === 0 || dr === 0, Q: df === dr || df === 0 || dr === 0, K: df <= 1 && dr <= 1 }[pc[1]];
+    if (pc[1] !== 'P' && shapeOK) return 'The path from ' + F + ' to ' + T + ' is blocked.';
+    if (pc[1] === 'P') {
+      var dir = s.turn === 'w' ? 1 : -1, d = rankOf(to) - rankOf(from);
+      if (df === 1 && d === dir && !target) return 'A pawn can only move diagonally when capturing, and ' + T + ' is empty.';
+      if (df === 0 && target) return 'A pawn cannot capture straight ahead; ' + T + ' is occupied.';
+      if (df === 0 && d === 2 * dir) return 'The pawn can only move two squares from its starting square, and the path must be clear.';
+    }
+    return 'A ' + name + ' cannot move from ' + F + ' to ' + T + ': ' + shapes[pc[1]] + '.';
+  }
+
+  return { START: START, fromFEN: fromFEN, toFEN: toFEN, legal: legal, apply: apply, status: status, inCheck: inCheck,
+    describe: describe, parse: parse, perft: perft, sq: sq, sqName: sqName, NAMES: NAMES, kingSq: kingSq };
+})();
+
+
+{
+const KEY = 'textchess.v1';
+const $ = id => document.getElementById(id);
+let game = { me: 'w', first: 'w', moves: [] };   // moves: [{u:'e2e4', t:'Pawn E2 to E4', by:'me'|'friend'}]
+let pos, keys, sel = -1, targets = [], pendingPromo = null, lastSent = '';
+
+function uci(m) { return Chess.sqName(m.from) + Chess.sqName(m.to) + (m.promo ? m.promo.toLowerCase() : ''); }
+function startPos(first) { const s = Chess.fromFEN(Chess.START); s.turn = first || 'w'; return s; }
+function findMove(s, u) { return Chess.legal(s).find(m => uci(m) === u); }
+
+function rebuild() {
+  pos = startPos(game.first); keys = [Chess.toFEN(pos, true)];
+  const ok = [];
+  for (const mv of game.moves) {
+    const m = findMove(pos, mv.u); if (!m) break;
+    pos = Chess.apply(pos, m); keys.push(Chess.toFEN(pos, true)); ok.push(mv);
+  }
+  game.moves = ok;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) {} }
+function load() {
+  try { const g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && Array.isArray(g.moves)) game = { me: g.me === 'b' ? 'b' : 'w', first: g.first === 'b' ? 'b' : 'w', moves: g.moves }; } catch (e) {}
+}
+
+const side = c => c === 'w' ? 'White' : 'Black';
+function render() {
+  const st = Chess.status(pos, keys), myTurn = pos.turn === game.me && !st.over;
+  const flip = game.me === 'b', last = game.moves.length ? findLast() : null;
+  const ksq = st.check ? Chess.kingSq(pos.board, pos.turn) : -1;
+  let h = '';
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const rank = flip ? r : 7 - r, file = flip ? 7 - f : f, i = rank * 8 + file, pc = pos.board[i];
+    const cls = ['sq'];
+    if ((rank + file) % 2 === 0) cls.push('d');
+    if (last && (i === last.from || i === last.to)) cls.push('last');
+    if (i === sel) cls.push('sel');
+    if (i === ksq) cls.push('chk');
+    const t = targets.find(m => m.to === i);
+    if (t) cls.push('tgt'); if (t && (pc || t.ep)) cls.push('cap');
+    const name = Chess.sqName(i).toUpperCase();
+    h += `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${name}${pc ? ' ' + side(pc[0]) + ' ' + Chess.NAMES[pc[1]] : ''}">` +
+      (pc ? `<img alt="" src="${PIECE_IMG[pc]}">` : '') +
+      (r === 7 ? `<span class="cf">${'abcdefgh'[file]}</span>` : '') + (f === 0 ? `<span class="cr">${rank + 1}</span>` : '') + '</button>';
+  }
+  $('board').innerHTML = h;
+
+  const s = $('status'); s.className = '';
+  if (st.over) {
+    s.textContent = st.result === 'checkmate' ? (st.winner === game.me ? 'Checkmate. You win!' : 'Checkmate. Your friend wins.') : 'Draw: ' + st.result;
+    s.className = 'alert';
+  } else if (myTurn) { s.textContent = st.check ? 'Your move. You are in check!' : 'Your move (' + side(game.me) + ')'; if (st.check) s.className = 'alert'; }
+  else { s.textContent = st.check ? "Friend's move. They are in check" : "Waiting for friend's move"; }
+
+  $('playBtn').disabled = myTurn || st.over;
+  $('undoBtn').disabled = !game.moves.length;
+  const mine = [...game.moves].reverse().find(m => m.by === 'me');
+  lastSent = mine ? mine.t : '';
+  if (!mine) $('outText').textContent = myTurn ? 'Make a move on the board.' : 'Your move text will show here.';
+  else $('outText').textContent = mine.t;
+  $('copyBtn').disabled = !mine;
+
+  const ol = $('moves');
+  if (!game.moves.length) ol.innerHTML = '<li class="empty" style="display:block">No moves yet. ' + (game.first === game.me ? 'You move first.' : 'Paste your friend\'s first move.') + (game.first === 'b' ? ' Black moves first this game.' : '') + '</li>';
+  else ol.innerHTML = game.moves.map((m, k) => `<li><span class="n">${Math.floor(k / 2) + 1}${k % 2 ? '…' : '.'}</span><span>${esc(m.t)} <span class="who">${m.by === 'me' ? 'you' : 'friend'}</span></span></li>`).join('');
+  ol.scrollTop = ol.scrollHeight;
+}
+function findLast() {
+  let s = startPos(game.first), m = null;
+  // replay to the position before the last move
+  for (let k = 0; k < game.moves.length; k++) { m = findMove(s, game.moves[k].u); s = Chess.apply(s, m); }
+  return m;
+}
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+function showCopied(ok) {
+  $('copied').textContent = ok ? 'Copied. Paste it into Messages.' : 'Tap Copy to copy it.';
+}
+
+function play(m, by) {
+  const t = Chess.describe(pos, m);
+  game.moves.push({ u: uci(m), t, by });
+  pos = Chess.apply(pos, m); keys.push(Chess.toFEN(pos, true));
+  sel = -1; targets = []; save(); render();
+  return t;
+}
+
+function tapSquare(i) {
+  const st = Chess.status(pos, keys);
+  if (st.over || pos.turn !== game.me) {
+    if (!st.over) flash("It's your friend's turn. Paste their move below.", 'bad');
+    return;
+  }
+  const t = targets.filter(m => m.to === i);
+  if (t.length) {
+    if (t.length > 1) { askPromo(t); return; }
+    const text = play(t[0], 'me');
+    $('copied').textContent = '';
+    copyText(text).then(showCopied);
+    flash('', '');
+    return;
+  }
+  const pc = pos.board[i];
+  if (pc && pc[0] === game.me && i !== sel) { sel = i; targets = Chess.legal(pos).filter(m => m.from === i); }
+  else { sel = -1; targets = []; }
+  render();
+}
+function askPromo(opts) {
+  pendingPromo = opts;
+  $('promoBtns').innerHTML = ['Q', 'R', 'B', 'N'].map(p => `<button data-p="${p}" aria-label="${Chess.NAMES[p]}"><img alt="" src="${PIECE_IMG[game.me + p]}"></button>`).join('');
+  $('promo').classList.add('on');
+}
+$('promoBtns').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !pendingPromo) return;
+  const m = pendingPromo.find(x => x.promo === b.dataset.p); pendingPromo = null; $('promo').classList.remove('on');
+  const text = play(m, 'me'); $('copied').textContent = ''; copyText(text).then(showCopied);
+});
+$('promo').addEventListener('click', e => { if (e.target.id === 'promo') { pendingPromo = null; $('promo').classList.remove('on'); } });
+
+function flash(html, cls) { const m = $('msg'); m.className = cls || ''; m.innerHTML = html; }
+
+$('board').addEventListener('click', e => { const b = e.target.closest('.sq'); if (b) tapSquare(+b.dataset.i); });
+$('copyBtn').addEventListener('click', () => { if (lastSent) copyText(lastSent).then(showCopied); });
+
+function submitFriend() {
+  const raw = $('inText').value, st = Chess.status(pos, keys);
+  if (st.over) { flash('The game is over. Start a new game below.', 'bad'); return; }
+  if (pos.turn === game.me) { flash("It's your turn, not your friend's. Make your move on the board (or Undo if something went wrong).", 'bad'); return; }
+  const r = Chess.parse(pos, raw);
+  if (!r.ok) { flash('Not legal: ' + esc(r.reason), 'bad'); return; }
+  const t = play(r.move, 'friend');
+  $('inText').value = '';
+  const after = Chess.status(pos, keys);
+  let note = after.result === 'checkmate' ? ' Checkmate.' : after.over ? ' Game drawn: ' + after.result + '.' : after.check ? ' You are in check!' : '';
+  flash('Played: ' + esc(t) + '.' + note + (r.notes.length ? '<small>' + r.notes.map(esc).join(' ') + '</small>' : ''), 'good');
+}
+$('playBtn').addEventListener('click', submitFriend);
+$('inText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitFriend(); } });
+$('pasteBtn').addEventListener('click', async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('inText').value = t.trim(); submitFriend(); return; } } catch (e) {}
+  $('inText').focus(); flash('Press and hold the box, then tap Paste.', '');
+});
+
+$('undoBtn').addEventListener('click', () => {
+  if (!game.moves.length) return;
+  const m = game.moves.pop(); rebuild(); sel = -1; targets = []; save(); render();
+  flash('Undid: ' + esc(m.t) + (m.by === 'me' ? '. If you already sent it, let your friend know.' : '.'), '');
+  $('copied').textContent = '';
+});
+function firstNote() {
+  const me = document.querySelector('input[name=col]:checked').value, f = document.querySelector('input[name=first]:checked').value;
+  const fc = f === 'me' ? me : (me === 'w' ? 'b' : 'w');
+  $('firstNote').textContent = (fc === 'w' ? 'White' : 'Black') + ' moves first' + (fc === 'b' ? ' (unusual, but allowed here)' : '') + (f === 'me' ? ', and that is you.' : ", and that is your friend. You'll paste their first move.");
+}
+$('newg').addEventListener('change', firstNote);
+$('newBtn').addEventListener('click', () => {
+  $('newg').classList.toggle('on'); $('backup').classList.remove('on');
+  document.querySelector(`input[name=col][value=${game.me}]`).checked = true;
+  document.querySelector(`input[name=first][value=${game.first === game.me ? 'me' : 'friend'}]`).checked = true; firstNote();
+});
+$('cancelNew').addEventListener('click', () => $('newg').classList.remove('on'));
+$('startBtn').addEventListener('click', () => {
+  const me = document.querySelector('input[name=col]:checked').value, f = document.querySelector('input[name=first]:checked').value;
+  game = { me, first: f === 'me' ? me : (me === 'w' ? 'b' : 'w'), moves: [] };
+  rebuild(); sel = -1; targets = []; save(); render(); $('newg').classList.remove('on');
+  $('copied').textContent = ''; flash('New game. You are ' + side(game.me) + '. ' + (game.first === game.me ? 'You move first.' : "Paste your friend's first move."), '');
+});
+
+function code() { return 'TC2:' + game.me + game.first + ':' + game.moves.map(m => (m.by === 'me' ? '' : '*') + m.u).join(','); }
+$('bkBtn').addEventListener('click', () => { $('backup').classList.toggle('on'); $('newg').classList.remove('on'); $('bkText').value = code(); $('bkMsg').textContent = ''; });
+$('bkCopy').addEventListener('click', () => { $('bkText').value = code(); copyText(code()).then(ok => $('bkMsg').textContent = ok ? 'Copied.' : 'Select the text and copy it.'); });
+$('bkLoad').addEventListener('click', () => {
+  const v = $('bkText').value.trim().match(/^TC[12]:([wb])([wb]?):(.*)$/);
+  if (!v) { $('bkMsg').textContent = 'That is not a Text Chess code.'; return; }
+  const first = v[2] || 'w'; let s = startPos(first); const moves = [];
+  for (const tok of v[3].split(',').filter(Boolean)) {
+    const by = tok[0] === '*' ? 'friend' : 'me', u = tok.replace('*', ''), m = findMove(s, u);
+    if (!m) { $('bkMsg').textContent = 'Move ' + (moves.length + 1) + ' in that code is not legal.'; return; }
+    moves.push({ u, t: Chess.describe(s, m), by }); s = Chess.apply(s, m);
+  }
+  game = { me: v[1], first, moves }; rebuild(); sel = -1; targets = []; save(); render(); $('bkMsg').textContent = 'Loaded.';
+});
+
+load(); rebuild(); render();
+}
+</script>
+</body>
+</html>
