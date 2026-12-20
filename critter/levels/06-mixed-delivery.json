@@ -1,0 +1,19 @@
+{
+  "name": "Mixed Delivery",
+  "intro": "This pantry sends flour and ready-made dough on the same belt. Sort them: flour goes to the mixer, and dough skips ahead to the oven.",
+  "tips": [
+    "Pick the crab's item in the bar above the critters before you place it.",
+    "Tap a crab to point it at the item you picked, or to rotate it if it already sorts that item.",
+    "If the mixer is handed dough it refuses it, and the ant waits forever."
+  ],
+  "map": {"w": 3, "h": 4},
+  "tiles": [
+    {"type": "source", "x": 2, "y": 1, "items": ["flour", "dough"], "every": 2},
+    {"type": "truck", "x": 2, "y": 2},
+    {"type": "source", "x": 1, "y": 0, "item": "sugar", "every": 3}
+  ],
+  "critters": ["ant", "beetle", "sorter", "mixer", "oven"],
+  "newCritters": ["sorter"],
+  "goal": {"item": "cookie", "count": 8},
+  "stars": {"critters": 10, "ticks": 72}
+}

@@ -1,0 +1,19 @@
+{
+  "name": "From Scratch",
+  "intro": "Make the dough yourself. Each room does one job, so you need a mixing room and a baking room.",
+  "tips": [
+    "A room's OUT port feeds the next room's IN port when they touch.",
+    "Watch the dashed line: it shows where each ant will walk.",
+    "Traffic Beetles turn ants, which helps when a straight line won't fit."
+  ],
+  "map": {"w": 3, "h": 4},
+  "tiles": [
+    {"type": "source", "x": 1, "y": 0, "item": "flour", "every": 3},
+    {"type": "source", "x": 0, "y": 1, "item": "sugar", "every": 3},
+    {"type": "truck", "x": 1, "y": 3}
+  ],
+  "critters": ["ant", "beetle", "mixer", "oven"],
+  "newCritters": ["beetle", "mixer"],
+  "goal": {"item": "cookie", "count": 6},
+  "stars": {"critters": 7, "ticks": 60}
+}

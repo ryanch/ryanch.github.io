@@ -1,0 +1,18 @@
+{
+  "name": "Boxed & Shipped",
+  "intro": "The truck only takes boxes now. Mix, bake, pack: three jobs, three rooms.",
+  "tips": [
+    "Drag a room on the map to move it.",
+    "A station's output goes the way its arrow points, so it can turn the line for you."
+  ],
+  "map": {"w": 3, "h": 4},
+  "tiles": [
+    {"type": "source", "x": 1, "y": 0, "item": "flour", "every": 3},
+    {"type": "source", "x": 2, "y": 1, "item": "sugar", "every": 3},
+    {"type": "truck", "x": 0, "y": 3}
+  ],
+  "critters": ["ant", "beetle", "mixer", "oven", "snail"],
+  "newCritters": ["snail"],
+  "goal": {"item": "box", "count": 2},
+  "stars": {"critters": 10, "ticks": 85}
+}
