@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f5f2,#121214);--card:light-dark(#ffffff,#1d1d21);--ink:light-dark(#18181b,#f2f2f3);--mute:light-dark(#62626b,#a3a3ad);
 --line:light-dark(#e3e1dc,#2d2d33);--lite:#ecd7b0;--dark:#ae7a4f;--blue:#0a7cff;--grey:light-dark(#e9e9eb,#2b2b30);
---sel:rgba(10,124,255,.45);--last:rgba(255,214,0,.42);--bad:light-dark(#c4271c,#ff6b5e);--good:light-dark(#137a3a,#4fd17f)}
+--sel:rgba(10,124,255,.45);--pre:rgba(150,70,220,.5);--take:rgba(205,25,25,.85);--last:rgba(255,214,0,.42);--bad:light-dark(#c4271c,#ff6b5e);--good:light-dark(#137a3a,#4fd17f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -35,9 +35,11 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em
 .sq.last::before,.sq.sel::before,.sq.chk::before{content:"";position:absolute;inset:0}
 .sq.last::before{background:var(--last)}
 .sq.sel::before{background:var(--sel)}
+.sq.sel.pre::before{background:var(--pre)}
 .sq.chk::before{background:radial-gradient(circle,rgba(255,30,30,.85) 0,rgba(255,30,30,.35) 55%,transparent 75%)}
-.sq.tgt::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,20,20,.28)}
-.sq.tgt.cap::after{left:4%;top:4%;width:92%;height:92%;background:none;border:5px solid rgba(20,20,20,.28)}
+.sq.tgt::after{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:rgba(20,20,20,.45)}
+.sq.tgt.cap::after{left:4%;top:4%;width:92%;height:92%;box-sizing:border-box;background:none;border:5px solid var(--take)}
+#hint{margin:8px 4px 0;font-size:14px;font-weight:600;color:var(--mute);min-height:3em}
 .sq .cf,.sq .cr{position:absolute;font-size:10px;font-weight:800;line-height:1;opacity:.8;pointer-events:none}
 .sq .cf{right:3px;bottom:2px}.sq .cr{left:3px;top:3px}
 .sq.d .cf,.sq.d .cr{color:var(--lite)}.sq:not(.d) .cf,.sq:not(.d) .cr{color:var(--dark)}
@@ -47,7 +49,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em
 #promo div{display:flex;gap:8px;background:var(--card);padding:8px;border-radius:12px}
 #promo button{width:64px;height:64px;border:0;border-radius:8px;background:var(--lite);padding:4px}
 #promo img{width:100%;height:100%}
-.bubbles{display:grid;gap:12px;margin-top:16px}
+.bubbles{display:grid;gap:12px;margin-top:8px}
 .bub{border-radius:20px;padding:12px 14px}
 .out{background:var(--blue);color:#fff;margin-left:12%;border-bottom-right-radius:6px}
 .in{background:var(--grey);margin-right:12%;border-bottom-left-radius:6px}
@@ -92,11 +94,13 @@ h2{font-size:15px;margin:0 0 8px;font-weight:800}
     <div id="promo"><p>Promote pawn to:</p><div id="promoBtns"></div></div>
   </div>
 
+  <p id="hint" aria-live="polite"></p>
+
   <div class="bubbles">
     <div class="bub out" id="outBox">
       <p class="lab">Your move to text</p>
       <p id="outText">Make a move on the board.</p>
-      <div class="row"><button class="b" id="copyBtn" disabled>Copy</button><span id="copied" aria-live="polite"></span></div>
+      <div class="row"><button class="b" id="copyBtn" disabled>Copy</button><button class="b" id="changeBtn" hidden>Change move</button><span id="copied" aria-live="polite"></span></div>
     </div>
     <div class="bub in">
       <p class="lab">Friend's move (paste here)</p>
@@ -511,7 +515,7 @@ function render() {
     const cls = ['sq'];
     if ((rank + file) % 2 === 0) cls.push('d');
     if (last && (i === last.from || i === last.to)) cls.push('last');
-    if (i === sel) cls.push('sel');
+    if (i === sel) { cls.push('sel'); if (!canMove(i)) cls.push('pre'); }
     if (i === ksq) cls.push('chk');
     const t = targets.find(m => m.to === i);
     if (t) cls.push('tgt'); if (t && (pc || t.ep)) cls.push('cap');
@@ -521,6 +525,7 @@ function render() {
       (r === 7 ? `<span class="cf">${'abcdefgh'[file]}</span>` : '') + (f === 0 ? `<span class="cr">${rank + 1}</span>` : '') + '</button>';
   }
   $('board').innerHTML = h;
+  $('hint').textContent = hintText();
 
   const s = $('status'); s.className = '';
   if (st.over) {
@@ -536,6 +541,7 @@ function render() {
   if (!mine) $('outText').textContent = myTurn ? 'Make a move on the board.' : 'Your move text will show here.';
   else $('outText').textContent = mine.t;
   $('copyBtn').disabled = !mine;
+  $('changeBtn').hidden = !game.moves.length || game.moves[game.moves.length - 1].by !== 'me';
 
   const ol = $('moves');
   if (!game.moves.length) ol.innerHTML = '<li class="empty" style="display:block">No moves yet. ' + (game.first === game.me ? 'You move first.' : 'Paste your friend\'s first move.') + (game.first === 'b' ? ' Black moves first this game.' : '') + '</li>';
@@ -570,13 +576,30 @@ function play(m, by) {
   return t;
 }
 
+// Can the piece on square i actually be moved by tapping (my piece, my turn)?
+function canMove(i) {
+  const pc = pos.board[i];
+  return !!pc && pc[0] === game.me && pos.turn === game.me && !Chess.status(pos, keys).over;
+}
+// Moves for the piece on square i, no matter whose turn it is. For the side not on turn,
+// this is what the piece could do if that side moved in the current position.
+function movesFrom(i) {
+  let s = pos;
+  if (pos.board[i][0] !== pos.turn) s = Object.assign({}, pos, { turn: pos.board[i][0], ep: -1 });
+  return Chess.legal(s).filter(m => m.from === i && m.captured !== 'K');
+}
+function hintText() {
+  if (sel < 0) return 'Tap any piece, yours or your friend\'s, to see where it can go.';
+  const pc = pos.board[sel], who = side(pc[0]) + ' ' + Chess.NAMES[pc[1]] + ' on ' + Chess.sqName(sel).toUpperCase();
+  const squares = new Set(targets.map(m => m.to)).size;
+  const takes = targets.filter(m => m.captured && (!m.promo || m.promo === 'Q')).map(m => Chess.NAMES[m.captured] + ' on ' + Chess.sqName(m.to).toUpperCase() + (m.ep ? ' (en passant)' : ''));
+  return who + (squares ? ': ' + squares + (squares === 1 ? ' move' : ' moves') + (takes.length ? ', can take ' + takes.join(', ') : '') : ' has no legal moves') + '.' +
+    (canMove(sel) ? (squares ? ' Tap a marked square to move.' : '') : ' Just looking; nothing will move.');
+}
+
 function tapSquare(i) {
-  const st = Chess.status(pos, keys);
-  if (st.over || pos.turn !== game.me) {
-    if (!st.over) flash("It's your friend's turn. Paste their move below.", 'bad');
-    return;
-  }
-  const t = targets.filter(m => m.to === i);
+  // Only my own piece on my own turn can move; every other selection is look-only.
+  const t = sel >= 0 && canMove(sel) ? targets.filter(m => m.to === i) : [];
   if (t.length) {
     if (t.length > 1) { askPromo(t); return; }
     const text = play(t[0], 'me');
@@ -585,8 +608,7 @@ function tapSquare(i) {
     flash('', '');
     return;
   }
-  const pc = pos.board[i];
-  if (pc && pc[0] === game.me && i !== sel) { sel = i; targets = Chess.legal(pos).filter(m => m.from === i); }
+  if (pos.board[i] && i !== sel) { sel = i; targets = movesFrom(i); }
   else { sel = -1; targets = []; }
   render();
 }
@@ -626,12 +648,14 @@ $('pasteBtn').addEventListener('click', async () => {
   $('inText').focus(); flash('Press and hold the box, then tap Paste.', '');
 });
 
-$('undoBtn').addEventListener('click', () => {
+function undoLast() {
   if (!game.moves.length) return;
   const m = game.moves.pop(); rebuild(); sel = -1; targets = []; save(); render();
   flash('Undid: ' + esc(m.t) + (m.by === 'me' ? '. If you already sent it, let your friend know.' : '.'), '');
   $('copied').textContent = '';
-});
+}
+$('undoBtn').addEventListener('click', undoLast);
+$('changeBtn').addEventListener('click', undoLast);
 function firstNote() {
   const me = document.querySelector('input[name=col]:checked').value, f = document.querySelector('input[name=first]:checked').value;
   const fc = f === 'me' ? me : (me === 'w' ? 'b' : 'w');
